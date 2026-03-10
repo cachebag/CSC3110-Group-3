@@ -10,7 +10,7 @@
 using namespace std;
 
 // Defined in line for now. Should be properly updated in loadNames() function
-static const int NODE_COUNT = 10;
+const int NODE_COUNT = 5;
 
 map<string, int> NODE_NAMES;
 
@@ -37,7 +37,7 @@ class Graph {
 
     Node nodes[NODE_COUNT];                 // Nodes
     int adjMatrix[NODE_COUNT][NODE_COUNT];  // Adjacency Matrix
-    vector<Edge> edges;                     // List of undericted edges
+    Edge edges[NODE_COUNT];                 // List of undericted edges
     int edgeCount;                          // Current number of edges
 
     Graph() : edgeCount(0) {
@@ -56,13 +56,24 @@ class Graph {
     }
 
     // Add an undirected edge that links p1 and p2 with the specified weight
-    // Updaes adjMatrix[p1][p2] as well as adjMatrix[p2][p1]
+    // Updates adjMatrix[p1][p2] as well as adjMatrix[p2][p1]
     void addUndirectedEdge(int p1, int p2, int weight) {
         adjMatrix[p1][p2] = weight;
         adjMatrix[p2][p1] = weight;
 
         edges[edgeCount].p1 = p1;
         edges[edgeCount].p2 = p2;
+        edges[edgeCount].weight = weight;
+        edgeCount++;
+    }
+
+    // Adds a directed edge that links from (p1) and to (p2) with the specified weight
+    // Updates adjMatrix[p1][p2] only.
+    void addDirectedEdge(int from, int to, int weight) {
+        adjMatrix[from][to] = weight;
+
+        edges[edgeCount].p1 = from;
+        edges[edgeCount].p2 = to;
         edges[edgeCount].weight = weight;
         edgeCount++;
     }
@@ -91,13 +102,7 @@ class Graph {
 			cout << setw(spaceWidth) << nodes[i].name << "|";
 
 			for (int j = 0; j < NODE_COUNT; j++) {
-
-				if (adjMatrix[i][j] >= INF) {
-					cout << setw(spaceWidth) << "INF";
-				}
-				else {
-					cout << setw(spaceWidth) << adjMatrix[i][j];
-				}
+				cout << setw(spaceWidth) << adjMatrix[i][j];
 			}
 			cout << endl;
 		}
@@ -109,13 +114,13 @@ class Graph {
 // Reads the provided file and returns a vector<string> containing every line in the file
 vector<string> parseFile(string fileName) {
     std::ifstream file(fileName);
+    
+    vector<string> lines;
 
     if(!file.is_open()) {
         cout << "Error opening file: " << fileName << endl;
-        return;
+        return lines;
     }
-
-    vector<string> lines;
     
     string line;
     while(getline(file, line)) {
@@ -180,21 +185,19 @@ void loadData(Graph& g, vector<string>& lines) {
             }
             cellIndex++;
         }
-        g.addUndirectedEdge(NODE_NAMES.at(p1), NODE_NAMES.at(p2), weight);
+        g.addDirectedEdge(NODE_NAMES.at(p1), NODE_NAMES.at(p2), weight);
         lineCount++;
     }
 
 }
 
-/*
-    TODO: 
-        - Load data from external file.
-        - Test adjacency matrix logic.
-*/
-
 int main() {
 
     vector<string> lines = parseFile("data.csv");
+
+    for(string l : lines) {
+        cout << l << endl;
+    }
 
     loadNames(lines);
 
@@ -202,7 +205,7 @@ int main() {
 
     loadData(g, lines);
 
-    g.printAdjMatrix(16);
+    g.printAdjMatrix(8);
 
     return 0;
 }
