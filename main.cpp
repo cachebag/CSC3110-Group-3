@@ -195,10 +195,6 @@ int main() {
 
     vector<string> lines = parseFile("data.csv");
 
-    for(string l : lines) {
-        cout << l << endl;
-    }
-
     loadNames(lines);
 
     Graph g;
