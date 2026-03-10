@@ -3,12 +3,16 @@
 #include <limits>
 #include <map>
 #include <vector>
+#include <string>
+#include <fstream>
+#include <sstream>
 
 using namespace std;
 
+// Defined in line for now. Should be properly updated in loadNames() function
 static const int NODE_COUNT = 10;
 
-const string NODE_NAME[NODE_COUNT] = {};
+map<string, int> NODE_NAMES;
 
 class Node {
     public:
@@ -37,10 +41,10 @@ class Graph {
     int edgeCount;                          // Current number of edges
 
     Graph() : edgeCount(0) {
-        
+    
         // Assign node names
-        for(int i = 0; i < NODE_COUNT; i++) {
-            nodes[i] = Node(i, NODE_NAME[i]);
+        for(const auto& pair : NODE_NAMES) {
+            nodes[pair.second] = Node(pair.second, pair.first);
         }
 
         // Initialize adjacency matrix
@@ -102,6 +106,86 @@ class Graph {
     }
 };
 
+// Reads the provided file and returns a vector<string> containing every line in the file
+vector<string> parseFile(string fileName) {
+    std::ifstream file(fileName);
+
+    if(!file.is_open()) {
+        cout << "Error opening file: " << fileName << endl;
+        return;
+    }
+
+    vector<string> lines;
+    
+    string line;
+    while(getline(file, line)) {
+        lines.push_back(line);
+    }
+
+    file.close();
+
+    return lines;
+}
+
+// Loads the node names, uses a comma delimiter
+void loadNames(vector<string>& lines) {
+    string line = lines.at(0);
+
+    stringstream ss(line);
+    string name;
+    int nodeID = 0;
+    while(getline(ss, name, ',')) {
+        NODE_NAMES.insert({name, nodeID});
+        nodeID++;
+    }
+
+    // Pop first line
+    lines.erase(lines.begin());
+}
+
+// Loads the node data, uses a comma delimiter
+void loadData(Graph& g, vector<string>& lines) {
+    int lineCount = 0;
+    // Handle data parsing
+    for(const string& line : lines) {
+
+        stringstream ss(line);
+        string cell;
+        
+        // Graph edge temp variables
+        string p1;
+        string p2;
+        int weight;
+        
+        int cellIndex = 0;
+        while(getline(ss, cell, ',')) {
+            // Handle data parsing
+            switch(cellIndex) {
+                case 0: {
+                    p1 = cell;
+                    break;
+                }
+                case 1: {
+                    p2 = cell;
+                    break;
+                }
+                case 2: {
+                    weight = stoi(cell);
+                    break;
+                }
+                default: {
+                    cout << "An error occured while trying to parse line " << (lineCount+1) << "." << endl;
+                    break;
+                }
+            }
+            cellIndex++;
+        }
+        g.addUndirectedEdge(NODE_NAMES.at(p1), NODE_NAMES.at(p2), weight);
+        lineCount++;
+    }
+
+}
+
 /*
     TODO: 
         - Load data from external file.
@@ -110,9 +194,13 @@ class Graph {
 
 int main() {
 
+    vector<string> lines = parseFile("data.csv");
+
+    loadNames(lines);
+
     Graph g;
 
-    // FILE PARSING LOGIC
+    loadData(g, lines);
 
     g.printAdjMatrix(16);
 
