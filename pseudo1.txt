@@ -38,10 +38,10 @@ CLASS Graph
 
     
     ALGORITHM addUndirectedEdge(p1, p2, weight)
-        // Adds an undirected between two nodes with the given weight
+        // Adds an undirected edge between two nodes with the given weight
         // Input: Two nodes p1 and p2 as well as a weight
-        IF p1 < 0 OR p1 >= nodeCount OR p2 < 0 OR p2 >= nodecount THEN
-            PRINT "Invalid edge indicies"
+        IF p1 < 0 OR p1 >= nodeCount OR p2 < 0 OR p2 >= nodeCount THEN
+            PRINT "Invalid edge indices"
             RETURN
         END IF
 
@@ -56,8 +56,8 @@ CLASS Graph
         // Adds a directed edge starting at Node "from" ending at Node "to"
         // Input: Two nodes from and to as well as a weight
 
-        IF from < 0 OR from >= nodecount OR to < 0 OR to >= nodeCount THEN
-            PRINT "Invalid edge indicies"
+        IF from < 0 OR from >= nodeCount OR to < 0 OR to >= nodeCount THEN
+            PRINT "Invalid edge indices"
             RETURN
         END IF
 
